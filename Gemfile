@@ -41,7 +41,7 @@ gem "thruster", require: false
 gem "image_processing", "~> 1.2"
 
 # AWS S3 for ActiveStorage in production
-gem "aws-sdk-s3", "~> 1.168", require: false
+gem "aws-sdk-s3", "~> 1.224", require: false
 
 group :development, :test do
   # Load .env file for local secrets (ANTHROPIC_API_KEY, UNSPLASH_ACCESS_KEY, etc.)
