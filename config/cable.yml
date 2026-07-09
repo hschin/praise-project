@@ -10,8 +10,10 @@ development:
   polling_interval: 0.1.seconds
   message_retention: 1.day
 
+# Async delivers broadcasts in-process, so system tests (Capybara server runs in
+# the test process) receive real Turbo Stream updates in the browser.
 test:
-  adapter: test
+  adapter: async
 
 production:
   adapter: solid_cable

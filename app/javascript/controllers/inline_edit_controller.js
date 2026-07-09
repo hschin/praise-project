@@ -19,7 +19,8 @@ export default class extends Controller {
     const value = this.inputTarget.value.trim()
     if (!value && !this.allowEmptyValue) { this.cancel(); return }
 
-    const token = document.querySelector("meta[name='csrf-token']").content
+    // Meta tag is absent when forgery protection is disabled (test env)
+    const token = document.querySelector("meta[name='csrf-token']")?.content
     const response = await fetch(this.urlValue, {
       method: "PATCH",
       headers: {

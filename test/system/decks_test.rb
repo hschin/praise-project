@@ -17,7 +17,7 @@ class DecksSystemTest < ApplicationSystemTestCase
   test "quick create navigates to the new deck editor" do
     sign_in_and_visit decks_path
 
-    click_on "New deck"
+    click_on "New Deck"
     # Quick-create posts and redirects to the deck show page
     assert_current_path %r{/decks/\d+}, wait: 5
   end
@@ -35,18 +35,19 @@ class DecksSystemTest < ApplicationSystemTestCase
     Song.create!(title: "Amazing Grace", artist: "John Newton", import_status: "done")
     sign_in_and_visit deck_path(decks(:one))
 
-    fill_in placeholder: "Search songs…", with: "Amazing"
-    assert_selector "[data-song-search-target='item']", text: /Amazing Grace/, wait: 5
+    fill_in placeholder: "Search library...", with: "Amazing"
+    assert_selector "[data-song-search-target='item']:not([hidden])", text: /Amazing Grace/, wait: 5
 
     # Items not matching should be hidden
-    fill_in placeholder: "Search songs…", with: "ZZZNOMATCH"
+    fill_in placeholder: "Search library...", with: "ZZZNOMATCH"
     assert_no_selector "[data-song-search-target='item']:not([hidden])", wait: 5
   end
 
   test "inline-edit saves a new deck title" do
     sign_in_and_visit deck_path(decks(:one))
 
-    # Click the pencil edit button on the title
+    # The pencil button is opacity-0 until the title group is hovered
+    find("[data-inline-edit-target='display']", text: decks(:one).title).hover
     find("button[aria-label='Edit title']").click
     input = find("input[data-inline-edit-target='input']")
     input.set("Renamed Deck Title")
@@ -74,13 +75,10 @@ class DecksSystemTest < ApplicationSystemTestCase
   test "clicking export transitions button to generating state" do
     sign_in_and_visit deck_path(decks(:one))
 
-    # Stub the job so the test doesn't actually generate a file
-    GeneratePptxJob.stub(:perform_later, nil) do
-      find("#export_button_#{decks(:one).id}").click_on("Export")
-    end
+    find("#export_button_#{decks(:one).id}").click_on("Export PPTX")
 
-    # After the Turbo Stream update the button should show a spinner or progress indicator
-    assert_selector "#export_button_#{decks(:one).id} [data-controller='progress'], #export_button_#{decks(:one).id} [class*='animate']", wait: 5
+    # The Turbo Stream response swaps in the disabled generating button
+    assert_selector "#export_button_#{decks(:one).id} button[disabled]", text: /Generating/, wait: 5
   end
 
   # ── Auto-save indicator ───────────────────────────────────────────────────────
@@ -88,6 +86,7 @@ class DecksSystemTest < ApplicationSystemTestCase
   test "auto-save indicator element is present in deck editor" do
     sign_in_and_visit deck_path(decks(:one))
 
-    assert_selector "[data-auto-save-target='indicator']", wait: 5
+    # The indicator exists but stays hidden until a save fires
+    assert_selector "[data-auto-save-target='indicator']", visible: :all, wait: 5
   end
 end
