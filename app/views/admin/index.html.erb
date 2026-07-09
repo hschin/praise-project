@@ -14,6 +14,41 @@
     <%= render "admin/stat_card", label: "Users",          value: @total_users %>
   </div>
 
+  <%# Weekly activity %>
+  <div class="bg-surface-container rounded-xl p-5 space-y-3">
+    <h2 class="text-sm font-semibold text-on-surface">Weekly activity</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left text-xs text-on-surface-variant border-b border-outline-variant/30">
+            <th class="pb-2 font-medium">Week of</th>
+            <th class="pb-2 font-medium text-center">Decks created</th>
+            <th class="pb-2 font-medium text-center">Songs imported</th>
+            <th class="pb-2 font-medium text-center">Exports</th>
+            <th class="pb-2 font-medium text-center">Downloads</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-outline-variant/20">
+          <% @weekly_activity.each do |row| %>
+            <tr class="<%= 'font-medium' if row[:week] == Date.current.beginning_of_week %>">
+              <td class="py-2.5 text-on-surface text-xs">
+                <%= row[:week].strftime("%d %b %Y") %>
+                <% if row[:week] == Date.current.beginning_of_week %>
+                  <span class="text-[10px] text-primary bg-primary/10 rounded-full px-2 py-0.5 ml-1">this week</span>
+                <% end %>
+              </td>
+              <% [ :decks, :songs, :exports, :downloads ].each do |metric| %>
+                <td class="py-2.5 text-center <%= row[metric].zero? ? 'text-on-surface-variant/40' : 'text-on-surface' %>">
+                  <%= row[metric] %>
+                </td>
+              <% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
   <%# Recent decks %>
   <div class="bg-surface-container rounded-xl p-5 space-y-3">
     <div class="flex items-center justify-between">
