@@ -8,7 +8,7 @@ Rails app for Chinese church worship teams: search/paste song lyrics → Claude 
 - **Database**: PostgreSQL (Postgres.app locally, RDS in prod)
 - **Frontend**: Hotwire (Turbo + Stimulus), Importmap, Tailwind — no Node/Webpack
 - **Jobs**: Solid Queue · **Cable**: Solid Cable (async adapter in test — system tests receive real broadcasts)
-- **AI**: Claude via `ClaudeLyricsService` (lyrics/pinyin) and `ClaudeThemeService` (theme suggestions); SerpAPI for song search; Unsplash for backgrounds
+- **AI**: Claude via `ClaudeLyricsService` (lyrics/pinyin + song search — Claude-only, no web-scraper fallback) and `ClaudeThemeService` (theme suggestions); Unsplash for backgrounds
 - **PPTX generation**: python-pptx via subprocess — Rails pipes deck JSON to `lib/pptx_generator/generate.py` (only viable CJK option; Ruby PPTX gems rejected)
 - **i18n**: English + Simplified Chinese (`config/locales/en.yml`, `zh-CN.yml`), session-stored locale
 

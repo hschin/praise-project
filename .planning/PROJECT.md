@@ -15,7 +15,7 @@ Worship leaders can go from song title to a complete, formatted Chinese+pinyin P
 - ✓ User can sign up with email and password — v1.0
 - ✓ User session persists across browser refresh — v1.0
 - ✓ User can reset password via email link — v1.0
-- ✓ User can search for a song by title; Claude recalls lyrics first, Nokogiri scrapers as fallback — v1.0 (Nokogiri wired but not called in job; Claude + SerpAPI covers all tested cases)
+- ✓ User can search for a song by title; Claude recall covers all tested cases — v1.0 (Nokogiri/SerpAPI fallback removed 2026-03-11, commit 62dea82: search is Claude-only)
 - ✓ Claude automatically detects and labels lyric sections (verse, chorus, bridge) — v1.0
 - ✓ Claude automatically generates tone-marked pinyin for all Simplified Chinese lyrics — v1.0
 - ✓ User can manually paste raw lyrics if search fails — v1.0
@@ -81,15 +81,15 @@ Worship leaders can go from song title to a complete, formatted Chinese+pinyin P
 - **Shipped v1.0:** 2026-03-15 — fully functional end-to-end
 - **Stack:** Rails 8.1.2, Ruby 4.0.1, PostgreSQL 18, Hotwire (Turbo + Stimulus), Solid Queue, python-pptx via subprocess
 - **LOC:** ~2,800 Ruby, ~360 Python, ~1,058 ERB
-- **AI:** Claude Haiku for theme suggestions; claude-sonnet for lyrics/pinyin; SerpAPI for song search
+- **AI:** Claude Haiku for theme suggestions; claude-sonnet for lyrics/pinyin and song search (Claude-only; SerpAPI removed)
 - **PPTX:** python-pptx (not Ruby gem — all Ruby PPTX gems rejected for CJK/maintenance reasons)
-- **Known tech debt:** LyricsSearchService/LyricsScraperService implemented but not wired into ImportSongJob (Nokogiri fallback inoperative); Windows CJK rendering validated on macOS only
+- **Known tech debt:** Windows CJK rendering validated on macOS only. (Resolved 2026-03-11: LyricsSearchService/LyricsScraperService deleted rather than wired in — commit 62dea82; serpapi gem removed 2026-07 once confirmed unused)
 
 ## Constraints
 
 - **Tech stack**: Ruby on Rails (existing preference)
 - **AI**: Claude API for lyric structuring, pinyin generation, section detection, theme suggestions
-- **Lyrics source**: Web search (SerpAPI) + Claude recall — lyrics not stored until Claude processes them
+- **Lyrics source**: Claude recall — lyrics not stored until Claude processes them
 - **Output format**: .pptx (not PDF, not Google Slides)
 - **Users**: Small team, single church — no multi-tenancy needed for v1
 - **PPTX generation**: python-pptx via Ruby subprocess (python-pptx is the only viable CJK-capable option)
@@ -98,7 +98,7 @@ Worship leaders can go from song title to a complete, formatted Chinese+pinyin P
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Web search for lyrics | Claude alone may not know modern Chinese worship songs | ✓ Good — SerpAPI + Claude recall covers all tested songs; Nokogiri implemented but not wired (acceptable) |
+| Web search for lyrics | Claude alone may not know modern Chinese worship songs | ✓ Resolved — Claude recall alone covered all tested songs; scraper services and SerpAPI removed |
 | Claude for pinyin | Pinyin accuracy requires context-aware tone assignment | ✓ Good — tone-marked pinyin validated in E2E testing |
 | One verse per slide | Balances readability vs. slide count for live projection | ✓ Good — DeckSong.arrangement JSONB enables flexible repeat/reorder |
 | Per-service theme | Different services may have different visual moods | ✓ Good — Theme model with AI suggestions, custom colors, and background image upload |
