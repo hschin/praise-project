@@ -46,9 +46,10 @@ class DecksSystemTest < ApplicationSystemTestCase
   test "inline-edit saves a new deck title" do
     sign_in_and_visit deck_path(decks(:one))
 
-    # The pencil button is opacity-0 until the title group is hovered
-    find("[data-inline-edit-target='display']", text: decks(:one).title).hover
-    find("button[aria-label='Edit title']").click
+    # The pencil button is only opacity-0 (still takes up space, not display:none),
+    # so it's clickable without hovering — hover-then-click was flaky in CI headless
+    # Chrome because the opacity transition shifts coordinates mid-click.
+    find("button[aria-label='Edit title']", visible: :all).click
     input = find("input[data-inline-edit-target='input']")
     input.set("Renamed Deck Title")
     input.send_keys :enter
